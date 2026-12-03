@@ -36,6 +36,13 @@ In two or three sentences: what was wrong with the report, and what state is it 
 - **Root cause:** In ```pipeline/transform.py``` the ```clean_targets()```function was not dropping any duplicates of identical month with corresponding identical store. Instead they were retained.
 - **Fix:** Included the submission columnm, then sorted the targets by submission date and removed duplicates based on store_id and month, where the last submission is kept.
 - **Prevention:** Implement a test that checks whether only the most recently submitted target is retained for each store and month.
+
+### Fault 4
+
+- **Symptom:** Store 1 manager (08:40) reported that April is £3000 below what their tills recorded. 
+- **Root cause:** In ```pipeline/extract.py``` the ```extract_payments()``` function used an end date of the midnight on the final day of the reporting period. This meant that payments made throughout 30 April were excluded from the report.
+- **Fix:** Extended the end date by one day using ```end = pd.to_datetime(end) + pd.Timedelta("1 days")``` and changed the upper boundary from ```<=``` to``` < ```in both the SQL query and the offline fallback.
+- **Prevention:** Implement a test that checks whether all payments made on the final day of the reporting period are included, and checking any days after the reporting period are not included.
 ## Checks after the fixes
 
 Paste the last lines that `python run_pipeline.py` prints on its second run, and the summary line
