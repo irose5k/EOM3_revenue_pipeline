@@ -6,7 +6,7 @@ import pandas as pd
 
 def clean_payments(payments: pd.DataFrame) -> pd.DataFrame:
     """Remove incomplete and repeated rows, then add the month and an unreturned flag."""
-    payments = payments.dropna()
+    payments = payments.dropna(subset=["payment_id", "amount", "payment_date", "store_id"])
     payments = payments.drop_duplicates(subset="payment_id")
     return payments.assign(
         month=payments["payment_date"].dt.to_period("M").dt.to_timestamp(),
@@ -27,6 +27,20 @@ def clean_targets(targets: pd.DataFrame) -> pd.DataFrame:
     """Turn finance's file into store_id, month and target_gbp."""
     store_id = targets["store"].str.extract(r"(?i)store[\s-]+(\d+)")[0]
     month_start = pd.to_datetime(targets["month_start"], format="%d/%m/%Y")
+    
+    cleaned = pd.DataFrame({
+        "store_id": pd.to_numeric(store_id).astype("Int64"),
+        "month": month_start.dt.to_period("M").dt.to_timestamp(),
+        "target_gbp": targets["target_gbp"],
+        "submitted": targets["submitted"],
+    })
+
+    cleaned = cleaned.sort_values("submitted").drop_duplicates(
+        subset=["store_id", "month"], keep="last"
+    )
+
+    return cleaned[["store_id", "month", "target_gbp"]]
+    
     return pd.DataFrame({
         "store_id": pd.to_numeric(store_id).astype("Int64"),
         "month": month_start.dt.to_period("M").dt.to_timestamp(),
