@@ -27,7 +27,7 @@ The report contained duplicated records, incorrect finance targets and missing p
 
 - **Symptom:** Finance (08:20) reported that there were no single target for the month February, March and April. 
 - **Root cause:** In ```pipeline/transform.py``` the ```clean_targets()``` function failed to recognise different store name formats such as ```store 2``` and ```STORE-02``` as the function was only restricted to the exact match of 'Store', followed by a singlular space and a single digit. This resulted in missing store IDs and preventing the corresponding targets from being matched when merging the DataFrames.
-- **Fix:** Changed the regular expression to ignore capitalisation, accept spaces and hyphens, and allow multiple digits. ```store_id = targets["store"].str.extract(r"(?i)store(?i)[\s-]+(\d+)")[0]```
+- **Fix:** Changed the regular expression to ignore capitalisation, accept spaces and hyphens, and allow multiple digits. ```store_id = targets["store"].str.extract(r"(?i)store[\s-]+(\d+)")[0]```
 - **Prevention:** Implement a test that checks whether store IDs are correctly extracted from the different store name formats.
 
 ### Fault 4
@@ -48,7 +48,7 @@ The report contained duplicated records, incorrect finance targets and missing p
 
 - **Symptom:** Customer services (09:05) reported that in the report there were no payments for unreturned rentals in any month. However, a film rented from store 2 in March never came back.
 - **Root cause:** In ```pipeline/transform.py``` the ```clean_payments()``` function used ```dropna()``` to remove all rows containing missing values. This means that it is also dropping null values from return_date, when we should be keeping it as rental has not been returned. 
-- **Fix:** Specified the columns that can be dropped in ```drop_na()```.
+- **Fix:** Specified the columns that can be dropped in ```dropna()```.
 - **Prevention:** Implement a test that checks whether payments with missing return dates are kept and correctly flagged as unreturned.
 ## Checks after the fixes
 Pipeline output (second run):
