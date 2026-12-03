@@ -43,6 +43,13 @@ In two or three sentences: what was wrong with the report, and what state is it 
 - **Root cause:** In ```pipeline/extract.py``` the ```extract_payments()``` function used an end date of the midnight on the final day of the reporting period. This meant that payments made throughout 30 April were excluded from the report.
 - **Fix:** Extended the end date by one day using ```end = pd.to_datetime(end) + pd.Timedelta("1 days")``` and changed the upper boundary from ```<=``` to``` < ```in both the SQL query and the offline fallback.
 - **Prevention:** Implement a test that checks whether all payments made on the final day of the reporting period are included, and checking any days after the reporting period are not included.
+
+### Fault 5
+
+- **Symptom:** Customer services (09:05) reported that in the report there were no payments for unreturned rentals in any month. However, a film rented from store 2 in March never came back.
+- **Root cause:** In ```pipeline/transform.py``` the ```clean_payments()``` function used ```dropna()``` to remove all rows containing missing values. This means that it is also dropping null values from return_date, when we should be keeping it as rental has not been returned. 
+- **Fix:** Specified the columns that can be dropped in ```drop_na()```.
+- **Prevention:** Implement a test that checks whether payments with missing return dates are kept and correctly flagged as unreturned.
 ## Checks after the fixes
 
 Paste the last lines that `python run_pipeline.py` prints on its second run, and the summary line
